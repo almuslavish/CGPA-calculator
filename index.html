@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CGPA Calculator</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background-color: #f4f4f9; }
+        .hero-section{display: flex; align-items: center;  justify-content: center;}
+        .container { max-width: 500px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .course-row { margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #ddd; }
+        input { margin: 5px 0; padding: 8px; width: 95%; border: 1px solid #ccc; border-radius: 4px; }
+        button { background: #28a745; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #218838; }
+        #result { margin-top: 20px; font-weight: bold; font-size: 18px; color: #333; }
+    </style>
+</head>
+<body>
+
+    <div class="hero-section">
+
+<div class="container">
+    <h2>CGPA Calculator (5.0 Scale)</h2>
+    <div id="courses-container">
+        <div class="course-row">
+            <h4>Course 1</h4>
+            <input type="text" placeholder="Course Code (e.g., MTH101)" class="course-name">
+            <input type="number" placeholder="Credit Load (e.g., 3)" class="credit-load">
+            <input type="number" placeholder="Score (0-100)" class="score">
+        </div>
+    </div>
+    
+    <button type="button" onclick="addCourseRow()">+ Add Another Course</button>
+    <button type="button" onclick="calculateWebCGPA()" style="background:#007bff;">Calculate CGPA</button>
+
+    <div id="result"></div>
+</div>
+</div>
+<script>
+    let courseCount = 1;
+
+    function addCourseRow() {
+        courseCount++;
+        const container = document.getElementById('courses-container');
+        const row = document.createElement('div');
+        row.className = 'course-row';
+        row.innerHTML = `
+            <h4>Course ${courseCount}</h4>
+            <input type="text" placeholder="Course Code" class="course-name">
+            <input type="number" placeholder="Credit Load" class="credit-load">
+            <input type="number" placeholder="Score" class="score">
+        `;
+        container.appendChild(row);
+    }
+
+    function getGradePoints(score) {
+        if (score >= 70) return 5;
+        if (score >= 60) return 4;
+        if (score >= 50) return 3;
+        if (score >= 40) return 2;
+        if (score >= 30) return 1;
+        return 0;
+    }
+
+    function calculateWebCGPA() {
+        const credits = document.querySelectorAll('.credit-load');
+        const scores = document.querySelectorAll('.score');
+        
+        let totalCreditUnits = 0;
+        let totalQualityPoints = 0;
+
+        for (let i = 0; i < credits.length; i++) {
+            const creditLoad = parseInt(credits[i].value);
+            const score = parseFloat(scores[i].value);
+
+            if (!isNaN(creditLoad) && !isNaN(score)) {
+                const gradePoint = getGradePoints(score);
+                totalCreditUnits += creditLoad;
+                totalQualityPoints += (creditLoad * gradePoint);
+            }
+        }
+
+        const resultDiv = document.getElementById('result');
+        if (totalCreditUnits === 0) {
+            resultDiv.innerHTML = "Please enter valid numbers for credit loads and scores.";
+            resultDiv.style.color = "red";
+        } else {
+            const cgpa = totalQualityPoints / totalCreditUnits;
+            resultDiv.innerHTML = `Total Credits: ${totalCreditUnits} <br> Final CGPA: ${cgpa.toFixed(2)} / 5.00`;
+            resultDiv.style.color = "#28a745";
+        }
+    }
+</script>
+
+</body>
+</html>
